@@ -401,30 +401,49 @@ body.editing [data-edit-id]:focus,body.editing [data-pfield]:focus,body.editing 
   .trust-in{justify-content:flex-start;font-size:13.5px;gap:8px 18px}
   .tray{width:calc(100vw - 20px);justify-content:space-between;padding-left:16px}
 }
-/* ---------- mobile compact sticky nav ----------
-   Phones get a single 50px row: small logo, brand name only (the
-   subtitle and the "G&L" tail are clipped), nav links shrink and
-   scroll sideways instead of wrapping, and the 8591 button compacts.
-   While browsing downward the bar slides away (the plans toolbar
-   then sticks to the very top); scrolling up or reaching the top
-   brings it back. Edit mode and keyboard focus always keep it. */
+/* ---------- mobile compact sticky chrome ----------
+   Phones get a single 42px nav row (28px logo, brand name only,
+   links shrink and scroll sideways instead of wrapping, compact
+   8591 button) and a tight two-row plans toolbar: platform seg +
+   search + sort on one 34px row, type chips on one 30px row, so
+   the whole sticky stack stays small. Toolbar chips drop the check
+   disc here — the navy/gold selected fill still reads at a glance,
+   and the finder chips above keep their discs. While browsing
+   downward the nav slides away (the toolbar then sticks to the
+   very top); scrolling up or reaching the top brings it back.
+   Edit mode and keyboard focus always keep it. */
 @media(max-width:720px){
-  :root{--nav-h:50px}
+  :root{--nav-h:42px}
   body.nav-hidden header{transform:translateY(-102%)}
   body.editing header,header:focus-within{transform:none}
-  .wrap.nav{padding:0 12px}
-  .nav{gap:8px;min-height:50px;height:50px;flex-wrap:nowrap}
-  .brand{gap:7px}
-  .brand img{width:32px;height:32px;border-width:1.5px}
-  .brand b{font-size:15px;letter-spacing:0;white-space:nowrap;max-width:4em;overflow:hidden}
+  .wrap.nav{padding:0 10px}
+  .nav{gap:6px;min-height:42px;height:42px;flex-wrap:nowrap}
+  .brand{gap:6px}
+  .brand img{width:28px;height:28px;border-width:1.5px}
+  .brand b{font-size:14px;letter-spacing:0;white-space:nowrap;max-width:4em;overflow:hidden}
   .brand small{display:none}
-  .navlinks{display:flex;flex:1 1 auto;min-width:0;margin-left:2px;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .navlinks{display:flex;flex:1 1 auto;min-width:0;margin-left:0;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .navlinks::-webkit-scrollbar{display:none}
-  .navlinks a{padding:7px;font-size:13px}
-  .nav .btn{margin-left:0;padding:7px 10px;font-size:12.5px;border-radius:8px;white-space:nowrap;min-height:38px}
-  .toolbar{top:var(--nav-h);padding:10px 0 9px}
+  .navlinks a{padding:5px 6px;font-size:12.5px}
+  .nav .btn{margin-left:0;padding:5px 8px;font-size:12px;border-radius:7px;white-space:nowrap;min-height:32px}
+  .toolbar{top:var(--nav-h);padding:6px 8px;margin-top:14px}
   body.nav-hidden .toolbar{top:0}
   body.editing .toolbar{top:var(--nav-h)}
+  .tool-row{gap:6px;flex-wrap:nowrap}
+  .seg{flex:none;padding:3px;border-radius:9px}
+  .seg button{padding:4px 8px;min-height:28px;font-size:12.5px;border-radius:7px;gap:0}
+  .seg button::before{display:none}
+  .search{flex:1 1 auto;min-width:0}
+  .search input{min-height:34px;padding:6px 8px 6px 30px;font-size:13.5px;border-radius:9px}
+  .search svg{left:9px;width:15px;height:15px}
+  select.sort{flex:none;min-height:34px;padding:6px 4px;font-size:12.5px;border-radius:9px;max-width:84px}
+  .type-row{gap:5px;margin-top:6px}
+  .toolbar .chip{padding:4px 7px;min-height:30px;font-size:12px;gap:0}
+  .toolbar .chip::before{display:none}
+  .result-note{font-size:11px;margin:5px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tray{gap:8px;padding:8px 10px 8px 14px;font-size:13px;border-radius:13px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .tray .btn{padding:7px 13px;min-height:36px;font-size:13.5px}
+  .tray button.clear{min-height:36px;padding:0 4px}
 }
 @media (prefers-reduced-motion:reduce){header,.toolbar{transition:none}}
 </style>
@@ -2144,9 +2163,9 @@ updateStatus();
   function update(){
     ticking=false;
     var y=window.scrollY||document.documentElement.scrollTop||0;
-    if(!mq.matches||document.body.classList.contains("editing")||y<=90){show();lastY=y;return;}
-    if(y-lastY>6){document.body.classList.add("nav-hidden");lastY=y;}
-    else if(lastY-y>6){show();lastY=y;}
+    if(!mq.matches||document.body.classList.contains("editing")||y<=60){show();lastY=y;return;}
+    if(y-lastY>4){document.body.classList.add("nav-hidden");lastY=y;}
+    else if(lastY-y>4){show();lastY=y;}
   }
   window.addEventListener("scroll",function(){
     if(!ticking){ticking=true;window.requestAnimationFrame(update);}
