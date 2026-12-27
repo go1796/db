@@ -135,17 +135,36 @@ h2.title em{font-style:normal;color:var(--red)}
 .finder h3{margin:0 0 14px;font-size:16px}
 .finder h3 small{color:var(--red);font-weight:800;margin-left:6px}
 .chips{display:flex;flex-wrap:wrap;gap:9px}
-.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 17px;font-weight:700;font-size:14.5px;min-height:42px}
-.chip:hover{border-color:var(--gold)}
-.chip.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+/* filter chips (platform / budget / type): the selected chip must be
+   unmistakable at a glance — deep-navy solid fill, thick gold rim,
+   white extra-bold text, a filled gold check disc and a gold glow,
+   against pale unselected chips with an empty check circle. The
+   circle is always rendered so selecting never shifts the layout. */
+.chip{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:9px 17px 9px 12px;font-weight:700;font-size:14.5px;min-height:44px;transition:background .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s}
+.chip::before{content:"✓";flex:none;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--line);color:transparent;font-size:11.5px;font-weight:900;line-height:1;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--gold);color:var(--ink)}
+.chip:focus-visible{outline:3px solid rgba(232,188,98,.65);outline-offset:2px}
+.chip.on{background:linear-gradient(180deg,#16386b,#071426);color:#fff;border-color:var(--gold2);font-weight:900;box-shadow:0 0 0 3px rgba(232,188,98,.4),0 10px 22px rgba(7,20,38,.38);transform:translateY(-1px)}
+.chip.on::before{background:radial-gradient(circle at 34% 28%,#fff0bc,#f3d189 45%,#dfa63e);border-color:#ffe9b8;color:#3a2703;box-shadow:0 2px 7px rgba(0,0,0,.45)}
+.chip.on:hover{color:#fff}
+@media (prefers-color-scheme:dark){
+  .chip{background:#0d1930}
+  .chip.on{background:linear-gradient(180deg,#1d4a8f,#0b2450);border-color:#f3d189;box-shadow:0 0 0 3px rgba(243,209,137,.5),0 0 18px rgba(232,188,98,.45),0 10px 22px rgba(0,0,0,.5)}
+}
 .finder-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px dashed var(--line);margin-top:24px;padding-top:20px}
 .finder-foot p{margin:0;color:var(--muted);flex:1;min-width:200px}
 /* toolbar */
 .toolbar{position:sticky;top:64px;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);padding:14px 0 12px;margin-top:22px}
 .tool-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;background:var(--chip);border-radius:12px;padding:4px;gap:2px}
-.seg button{border:0;background:transparent;color:var(--muted);font-weight:800;border-radius:9px;padding:8px 16px;min-height:40px}
-.seg button.on{background:var(--navy2);color:#fff}
+.seg button{display:inline-flex;align-items:center;gap:7px;border:2px solid transparent;background:transparent;color:var(--muted);font-weight:800;border-radius:9px;padding:8px 14px;min-height:42px;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+.seg button::before{content:"✓";flex:none;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line);color:transparent;font-size:10.5px;font-weight:900;line-height:1}
+.seg button:focus-visible{outline:3px solid rgba(232,188,98,.65);outline-offset:1px}
+.seg button.on{background:linear-gradient(180deg,#16386b,#071426);color:#fff;border-color:var(--gold2);font-weight:900;box-shadow:0 0 0 2px rgba(232,188,98,.4),0 6px 16px rgba(7,20,38,.35)}
+.seg button.on::before{background:radial-gradient(circle at 34% 28%,#fff0bc,#f3d189 45%,#dfa63e);border-color:#ffe9b8;color:#3a2703}
+@media (prefers-color-scheme:dark){
+  .seg button.on{background:linear-gradient(180deg,#1d4a8f,#0b2450);border-color:#f3d189;box-shadow:0 0 0 2px rgba(243,209,137,.5),0 0 14px rgba(232,188,98,.45)}
+}
 .search{flex:1;min-width:210px;position:relative}
 .search input{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px 11px 42px;font-size:15px;min-height:48px}
 .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
@@ -991,7 +1010,7 @@ $("#search").addEventListener("input",function(e){state.q=e.target.value.trim().
 $("#sort").addEventListener("change",function(e){state.sort=e.target.value;render();});
 function syncControls(){
   [["#fPlatform",state.platform],["#fBudget",String(state.budget)],["#fType",state.type],["#typeRow",state.type],["#segPlatform",state.platform]].forEach(function(pair){
-    document.querySelectorAll(pair[0]+" button").forEach(function(b){b.classList.toggle("on",b.dataset.v===pair[1]);});
+    document.querySelectorAll(pair[0]+" button").forEach(function(b){var on=b.dataset.v===pair[1];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
   });
 }
 function filtered(){
