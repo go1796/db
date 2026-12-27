@@ -22,12 +22,14 @@
   --gold:#c9922e;--gold2:#e8bc62;--gold-soft:#fdf3dc;--gold-line:#e3c98a;--red:#d61f3f;--red2:#a80f2c;
   --orange:#f07b1d;--green:#0b8a5f;--blue:#1763d6;--line:#dde4ee;--chip:#eef2f8;--fade:rgba(13,24,48,.13);
   --shadow:0 18px 44px rgba(10,25,55,.14);
+  --nav-h:64px;
 }
 @media (prefers-color-scheme:dark){
   :root{--ink:#e8edf6;--muted:#a7b4c9;--bg:#0a1220;--card:#121f36;--gold-soft:#2a2210;--gold-line:#7a5f24;--line:#263650;--chip:#1a2a46;--fade:rgba(0,0,0,.45);--shadow:0 18px 44px rgba(0,0,0,.45)}
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 10px)}
+section[id]{scroll-margin-top:calc(var(--nav-h) + 10px)}
 body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button,input,select,summary{font:inherit;min-height:40px}
 button{cursor:pointer}
@@ -36,8 +38,8 @@ a{color:inherit}
 h1,h2,.serif{font-family:"Noto Serif TC",serif}
 .num{font-family:Oswald,"Noto Sans TC",sans-serif}
 /* nav */
-header{position:sticky;top:0;z-index:60;background:rgba(5,15,30,.97);color:#fff;border-bottom:1px solid rgba(232,188,98,.45)}
-.nav{display:flex;align-items:center;gap:18px;min-height:64px}
+header{position:sticky;top:0;z-index:60;transition:transform .28s ease;background:rgba(5,15,30,.97);color:#fff;border-bottom:1px solid rgba(232,188,98,.45)}
+.nav{display:flex;align-items:center;gap:18px;min-height:var(--nav-h)}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none}
 .brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);box-shadow:0 0 0 3px rgba(232,188,98,.18),0 0 18px rgba(232,188,98,.35)}
 .brand b{font-size:17px;letter-spacing:.04em;display:block;line-height:1.15}
@@ -154,7 +156,7 @@ h2.title em{font-style:normal;color:var(--red)}
 .finder-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px dashed var(--line);margin-top:24px;padding-top:20px}
 .finder-foot p{margin:0;color:var(--muted);flex:1;min-width:200px}
 /* toolbar */
-.toolbar{position:sticky;top:64px;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);padding:14px 0 12px;margin-top:22px}
+.toolbar{position:sticky;top:var(--nav-h);transition:top .28s ease;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);padding:14px 0 12px;margin-top:22px}
 .tool-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;background:var(--chip);border-radius:12px;padding:4px;gap:2px}
 .seg button{display:inline-flex;align-items:center;gap:7px;border:2px solid transparent;background:transparent;color:var(--muted);font-weight:800;border-radius:9px;padding:8px 14px;min-height:42px;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
@@ -399,6 +401,32 @@ body.editing [data-edit-id]:focus,body.editing [data-pfield]:focus,body.editing 
   .trust-in{justify-content:flex-start;font-size:13.5px;gap:8px 18px}
   .tray{width:calc(100vw - 20px);justify-content:space-between;padding-left:16px}
 }
+/* ---------- mobile compact sticky nav ----------
+   Phones get a single 50px row: small logo, brand name only (the
+   subtitle and the "G&L" tail are clipped), nav links shrink and
+   scroll sideways instead of wrapping, and the 8591 button compacts.
+   While browsing downward the bar slides away (the plans toolbar
+   then sticks to the very top); scrolling up or reaching the top
+   brings it back. Edit mode and keyboard focus always keep it. */
+@media(max-width:720px){
+  :root{--nav-h:50px}
+  body.nav-hidden header{transform:translateY(-102%)}
+  body.editing header,header:focus-within{transform:none}
+  .wrap.nav{padding:0 12px}
+  .nav{gap:8px;min-height:50px;height:50px;flex-wrap:nowrap}
+  .brand{gap:7px}
+  .brand img{width:32px;height:32px;border-width:1.5px}
+  .brand b{font-size:15px;letter-spacing:0;white-space:nowrap;max-width:4em;overflow:hidden}
+  .brand small{display:none}
+  .navlinks{display:flex;flex:1 1 auto;min-width:0;margin-left:2px;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .navlinks::-webkit-scrollbar{display:none}
+  .navlinks a{padding:7px;font-size:13px}
+  .nav .btn{margin-left:0;padding:7px 10px;font-size:12.5px;border-radius:8px;white-space:nowrap;min-height:38px}
+  .toolbar{top:var(--nav-h);padding:10px 0 9px}
+  body.nav-hidden .toolbar{top:0}
+  body.editing .toolbar{top:var(--nav-h)}
+}
+@media (prefers-reduced-motion:reduce){header,.toolbar{transition:none}}
 </style>
 </head>
 <body>
@@ -1764,7 +1792,7 @@ function doExportHTML(){
   toast("正在產生更新後網站…");
   var root=document.documentElement.cloneNode(true);
   var body=root.querySelector("body");
-  body.classList.remove("editing");body.removeAttribute("style");
+  body.classList.remove("editing");body.classList.remove("nav-hidden");body.removeAttribute("style");
   root.querySelectorAll("[contenteditable]").forEach(function(el){el.removeAttribute("contenteditable");});
   var fab=root.querySelector("#editFab");if(fab)fab.setAttribute("hidden","");
   var bar=root.querySelector("#editBar");if(bar)bar.setAttribute("hidden","");
@@ -2102,6 +2130,28 @@ refreshProductSelect(PLANS[0]&&PLANS[0].code);
 applySettings();
 applyLabels();
 updateStatus();
+})();
+</script>
+<script>
+/* Mobile sticky nav auto-hide: scrolling down through the plans
+   slides the compact bar away to free the screen; scrolling up or
+   returning near the top brings it back. Never hides in edit mode
+   (body.editing) or on wider screens. */
+(function(){
+  var mq=window.matchMedia("(max-width:720px)");
+  var lastY=window.scrollY||0,ticking=false;
+  function show(){document.body.classList.remove("nav-hidden");}
+  function update(){
+    ticking=false;
+    var y=window.scrollY||document.documentElement.scrollTop||0;
+    if(!mq.matches||document.body.classList.contains("editing")||y<=90){show();lastY=y;return;}
+    if(y-lastY>6){document.body.classList.add("nav-hidden");lastY=y;}
+    else if(lastY-y>6){show();lastY=y;}
+  }
+  window.addEventListener("scroll",function(){
+    if(!ticking){ticking=true;window.requestAnimationFrame(update);}
+  },{passive:true});
+  if(mq.addEventListener)mq.addEventListener("change",function(){show();lastY=window.scrollY||0;});
 })();
 </script>
 </body>
