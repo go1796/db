@@ -169,6 +169,15 @@ select.sort{border:1.5px solid var(--line);background:var(--card);color:var(--in
 .type-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 .budget-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}
 .budget-label{font-weight:900;font-size:14.5px;white-space:nowrap}
+/* price-range dropdown: native select (easy thumb target on phones,
+   one row instead of six long chips) styled like the sort select —
+   white card fill, navy text, gold rim, custom chevron. Picking a
+   range other than 不限 deepens the rim, warms the fill and bolds
+   the text so an active range reads at a glance. */
+.budget-select{appearance:none;-webkit-appearance:none;border:1.5px solid var(--gold-line);background-color:var(--card);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c9922e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;color:var(--ink);border-radius:12px;padding:11px 40px 11px 14px;font-weight:700;font-size:15px;min-height:48px;min-width:196px;cursor:pointer;transition:background-color .15s,border-color .15s,box-shadow .15s}
+.budget-select:hover{border-color:var(--gold)}
+.budget-select:focus-visible{outline:3px solid rgba(232,188,98,.65);outline-offset:2px}
+.budget-select.on{background-color:var(--gold-soft);border-color:var(--gold);font-weight:900;box-shadow:0 0 0 3px rgba(232,188,98,.35)}
 .budget-row .btn-results{margin-left:auto;min-height:44px;padding:10px 20px;white-space:nowrap}
 /* reset filters — quiet misty blue-gray fill, distinct from the white
    filter chips so it reads as a practical utility button, but never
@@ -450,20 +459,20 @@ body.editing [data-edit-id]:focus,body.editing [data-pfield]:focus,body.editing 
      sort, reset, 查看篩選結果 and the result note. Edit mode
      forces the panel open so every editable label stays reachable. */
   .toolbar{top:var(--nav-h);margin:14px -15px 0;padding:6px 15px;background:color-mix(in srgb,var(--band) 94%,transparent);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"plat toggle";gap:7px;align-items:center}
-  .toolbar.open,body.editing .toolbar{grid-template-areas:"plat toggle" "cat cat" "budgetLabel budgetLabel" "budgetRow budgetRow" "search search" "sort reset" "results results" "note note";row-gap:8px;padding-bottom:10px;max-height:calc(100dvh - var(--nav-h));overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 34px rgba(10,25,55,.24);border-bottom:2px solid var(--gold)}
+  .toolbar.open,body.editing .toolbar{grid-template-areas:"plat toggle" "cat cat" "budgetLabel budgetLabel" "budgetSel budgetSel" "search search" "sort reset" "results results" "note note";row-gap:8px;padding-bottom:10px;max-height:calc(100dvh - var(--nav-h));overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 34px rgba(10,25,55,.24);border-bottom:2px solid var(--gold)}
   .tool-row,.budget-row{display:contents}
-  .type-row,.toolbar .search,.toolbar select.sort,.toolbar .btn-reset,.budget-label,#budgetRow,.toolbar .btn-results,.result-note{display:none}
+  .type-row,.toolbar .search,.toolbar select.sort,.toolbar .btn-reset,.budget-label,#budgetSelect,.toolbar .btn-results,.result-note{display:none}
   .toolbar.open .type-row,body.editing .toolbar .type-row{display:flex}
   .toolbar.open .search,body.editing .toolbar .search{display:block}
   .toolbar.open select.sort,body.editing .toolbar select.sort{display:block}
   .toolbar.open .btn-reset,body.editing .toolbar .btn-reset,.toolbar.open .btn-results,body.editing .toolbar .btn-results{display:flex}
   .toolbar.open .budget-label,body.editing .toolbar .budget-label{display:block}
-  .toolbar.open #budgetRow,body.editing .toolbar #budgetRow{display:flex}
+  .toolbar.open #budgetSelect,body.editing .toolbar #budgetSelect{display:block}
   .toolbar.open .result-note,body.editing .toolbar .result-note{display:block}
   #segPlatform{grid-area:plat;width:100%}
   .type-row{grid-area:cat;gap:6px;margin-top:0;min-width:0;flex-wrap:wrap}
   .budget-label{grid-area:budgetLabel;font-size:13.5px;line-height:1.3}
-  #budgetRow{grid-area:budgetRow;flex-wrap:wrap;gap:6px;min-width:0}
+  #budgetSelect{grid-area:budgetSel;width:100%;min-width:0;min-height:44px;padding:9px 40px 9px 12px;font-size:16px;border-radius:11px}
   .toolbar .search{grid-area:search;min-width:0}
   .toolbar select.sort{grid-area:sort;width:100%;min-height:44px;padding:9px 10px;font-size:14.5px;border-radius:11px}
   .toolbar .btn-reset{grid-area:reset;padding:9px 16px;min-height:44px;font-size:14px;border-radius:11px}
@@ -487,7 +496,7 @@ body.editing [data-edit-id]:focus,body.editing [data-pfield]:focus,body.editing 
   .toolbar .chip{padding:6px 11px;min-height:36px;font-size:13px;gap:0;flex:none;white-space:nowrap}
   .toolbar .chip::before{display:none}
   .toolbar .chip.on{transform:none}
-  #budgetRow .chip,.type-row .chip{flex:1 1 auto;justify-content:center;min-height:38px;padding:7px 10px;font-size:13.5px}
+  .type-row .chip{flex:1 1 auto;justify-content:center;min-height:38px;padding:7px 10px;font-size:13.5px}
   #catalog{scroll-margin-top:calc(var(--nav-h) + 66px)}
   /* plan-card separation: pure-white card, dark blue-grey edge with
      a thin gold outer ring, real drop shadow, wider gap, firmer
@@ -620,7 +629,7 @@ body.editing [data-edit-id]:focus,body.editing [data-pfield]:focus,body.editing 
     <button type="button" class="filter-toggle" id="filterToggle" aria-expanded="false" aria-label="篩選"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg><span data-lfield="filterToggle">篩選</span><span class="filter-badge" id="filterBadge" hidden>0</span><svg class="filter-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="budget-row">
       <span class="budget-label" data-lfield="budgetLabel">價格區間</span>
-      <div class="chips" id="budgetRow"></div>
+      <select class="budget-select" id="budgetSelect" aria-label="價格區間"></select>
       <a class="btn btn-red btn-results" href="#catalog" data-view-results data-lfield="viewResults">查看篩選結果 ↓</a>
     </div>
     <p class="result-note" id="resultNote" aria-live="polite"></p>
@@ -1091,31 +1100,37 @@ function copyText(text,msg,opts){
   return false;
 }
 /* filter controls: chip text comes from LABELS and carries data-lfield
-   so edit mode can rename a chip in place, like the rc site. */
+   so edit mode can rename a chip in place, like the rc site. The
+   price range is a native select instead of chips (six long range
+   labels wrapped badly); its option text also comes from LABELS and
+   is renamed from the editor's label fields. */
 function chipHtml(items,cls){
   return items.map(function(it){
     return '<button type="button"'+(cls?' class="'+cls+'"':"")+' data-v="'+it[0]+'" data-lfield="'+it[2]+'">'+esc(it[1])+"</button>";
   }).join("");
 }
 function buildChips(){
-  $("#budgetRow").innerHTML=chipHtml([[0,LABELS.budgetNone,"budgetNone"],[500,LABELS.budget500,"budget500"],[1000,LABELS.budget1000,"budget1000"],[2000,LABELS.budget2000,"budget2000"],[5000,LABELS.budget5000,"budget5000"],[5001,LABELS.budgetOver5000,"budgetOver5000"]],"chip");
+  $("#budgetSelect").innerHTML=[[0,LABELS.budgetNone],[500,LABELS.budget500],[1000,LABELS.budget1000],[2000,LABELS.budget2000],[5000,LABELS.budget5000],[5001,LABELS.budgetOver5000]].map(function(it){return '<option value="'+it[0]+'">'+esc(it[1])+"</option>";}).join("");
   var types=[["multi",LABELS.typeMulti,"typeMulti"],["combo",LABELS.typeCombo,"typeCombo"],["flagship",LABELS.typeFlagship,"typeFlagship"],["initial",LABELS.typeInitial,"typeInitial"]];
   $("#typeRow").innerHTML=chipHtml([["all",LABELS.typeAllRow,"typeAllRow"]].concat(types),"chip");
   $("#segPlatform").innerHTML=chipHtml([["all",LABELS.segAll,"segAll"],["android",LABELS.segAndroid,"segAndroid"],["ios",LABELS.segIos,"segIos"]],"");
   syncControls();
 }
 function chipListener(el,key){
-  el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;state[key]=(key==="budget")?parseInt(b.dataset.v,10):b.dataset.v;syncControls();render();});
+  el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;state[key]=b.dataset.v;syncControls();render();});
 }
-chipListener($("#budgetRow"),"budget");
 chipListener($("#typeRow"),"type");
 chipListener($("#segPlatform"),"platform");
+$("#budgetSelect").addEventListener("change",function(e){state.budget=parseInt(e.target.value,10)||0;syncControls();render();});
 $("#search").addEventListener("input",function(e){state.q=e.target.value.trim().toLowerCase();render();});
 $("#sort").addEventListener("change",function(e){state.sort=e.target.value;render();});
 function syncControls(){
-  [["#budgetRow",String(state.budget)],["#typeRow",state.type],["#segPlatform",state.platform]].forEach(function(pair){
+  [["#typeRow",state.type],["#segPlatform",state.platform]].forEach(function(pair){
     document.querySelectorAll(pair[0]+" button").forEach(function(b){var on=b.dataset.v===pair[1];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
   });
+  var bs=$("#budgetSelect");
+  bs.value=String(state.budget);
+  bs.classList.toggle("on",!!state.budget);
   updateFilterBadge();
 }
 /* Mobile filter-toggle badge: count the non-default conditions
@@ -1704,7 +1719,7 @@ function enterEdit(){
   document.body.classList.add("editing");
   $("editFab").hidden=true;$("editBar").hidden=false;
   closeSheet();
-  $("search").disabled=true;$("sort").disabled=true;
+  $("search").disabled=true;$("sort").disabled=true;$("budgetSelect").disabled=true;
   render();setEditableAttrs();updateStatus();
   toast("編輯模式：點文字直接改；改完儲存修改檔或下載網站 HTML 發布");
 }
@@ -1714,7 +1729,7 @@ function exitEdit(){
   document.body.classList.remove("editing");
   $("editFab").hidden=!editUnlocked;$("editBar").hidden=true;
   closeDrawer();
-  $("search").disabled=false;$("sort").disabled=false;
+  $("search").disabled=false;$("sort").disabled=false;$("budgetSelect").disabled=false;
   setEditableAttrs();render();updateStatus();
   var diff=computeDiff();
   toast(diff.count?"已完成編輯（預覽中，共修改 "+diff.count+" 處）；記得儲存修改檔":"已離開編輯模式");
@@ -1953,15 +1968,17 @@ function doExportHTML(){
   var bar=root.querySelector("#editBar");if(bar)bar.setAttribute("hidden","");
   var drawer=root.querySelector("#editDrawer");
   if(drawer){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true");}
-  ["search","sort"].forEach(function(id){
+  ["search","sort","budgetSelect"].forEach(function(id){
     var el=root.querySelector("#"+id);
     if(el){el.removeAttribute("disabled");el.removeAttribute("value");}
   });
   var overlayEl=root.querySelector("#overlay");if(overlayEl)overlayEl.classList.remove("open");
   ["sheet","catalog","changeList","prodSelect","labelsForm",
-   "budgetRow","typeRow","segPlatform"].forEach(function(id){
+   "budgetSelect","typeRow","segPlatform"].forEach(function(id){
     var el=root.querySelector("#"+id);if(el)el.innerHTML="";
   });
+  var bsEl=root.querySelector("#budgetSelect");
+  if(bsEl)bsEl.classList.remove("on");
   var toolbarEl=root.querySelector(".toolbar");
   if(toolbarEl)toolbarEl.classList.remove("open");
   var toggleEl=root.querySelector("#filterToggle");
